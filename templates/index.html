@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Supply Chain Management - Port Cargo Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f6f8; color: #222; }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; margin-top: 40px; }
+        table { border-collapse: collapse; width: 100%; background: white; margin-bottom: 30px; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #2c3e50; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        form.inline { display: inline; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        button { background: #2980b9; color: white; border: none; padding: 6px 14px;
+                 border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1f618d; }
+        .btn-clear { background: #27ae60; }
+        .btn-clear:hover { background: #219653; }
+        input[type=text], input[type=date] { padding: 6px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .status-pending { color: #d35400; font-weight: bold; }
+        .status-cleared { color: #27ae60; font-weight: bold; }
+        .status-flagged { color: #c0392b; font-weight: bold; }
+        .overdue-row { background-color: #fdf2f2 !important; }
+    </style>
+</head>
+<body>
+    <h1>Terminal Operations Dashboard</h1>
+
+    <div class="card">
+        <h2 style="margin-top:0;">Register New Cargo</h2>
+        <!-- Traditional form submit action -->
+        <form action="/add_container" method="post">
+            <input type="text" name="container_number" placeholder="Container Number" maxlength="11" required>
+            <input type="text" name="vessel_name" placeholder="Vessel Name" required>
+            <input type="date" name="arrival_date" required>
+            <button type="submit">+ Register Cargo</button>
+        </form>
+    </div>
+
+    <h2>Containers Inventory</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Container #</th>
+                <th>Vessel</th>
+                <th>Arrival Date</th>
+                <th>Days Docked</th>
+                <th>Demurrage Fee</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in containers %}
+            <!-- Highlights the row if container is overdue (more than 3 days) and not cleared -->
+            <tr class="{% if item.days_at_port > 3 and item.status != 'Cleared' %}overdue-row{% endif %}">
+                <td style="font-family: monospace;">{{ item.container_number }}</td>
+                <td>{{ item.vessel_name }}</td>
+                <td>{{ item.arrival_date }}</td>
+                <td>{{ item.days_at_port }} days</td>
+                <td>Rs. {{ item.late_fee }}</td>
+                <td class="status-{{ item.status.lower() }}">{{ item.status }}</td>
+                <td>
+                    {% if item.status != 'Cleared' %}
+                    <form class="inline" action="/clear/{{ item.id }}" method="post">
+                        <button type="submit" class="btn-clear">Clear Cargo</button>
+                    </form>
+                    {% else %}
+                        ✔ Ready
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #7f8c8d;">No containers registered in system. Use the form above to add cargo.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
